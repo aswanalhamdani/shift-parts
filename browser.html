@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Browser regression suite</title><h1>Run from localhost</h1><pre id="report"></pre>
+<body><script>
+(async()=>{
+for(const width of [320,390,768,1440]){
+let f=document.createElement('iframe');f.width=width+15;f.height=844;document.body.append(f);
+async function load(){await new Promise(r=>{f.onload=r;f.src='index.html'})}
+await load();const id=x=>f.contentDocument.getElementById(x),el=x=>f.contentDocument.querySelector(x),w=()=>f.contentWindow;
+let checks=0;
+function check(v,n){if(!v)throw Error(width+' '+n);checks++}
+function layout(){
+ let d=f.contentDocument;check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,'overflow '+d.documentElement.scrollWidth+' '+d.documentElement.clientWidth);
+ check([...d.querySelectorAll('select,input')].every(x=>x.labels.length),'labels');
+ check([...d.querySelectorAll('button,a')].every(x=>x.textContent.trim()||x.getAttribute('aria-label')),'name')}
+function click(s){el(s).click();layout()}
+function set(s,v){let x=id(s);x.value=v;x.dispatchEvent(new (w().Event)(s==='search'?'input':'change',{bubbles:true}));layout()}
+click('#reset');set('truck',1);await load();check(id('truck').value==='1','garage');set('brand','Ridge');set('search','oil');check(el('[data-part="C21"]'),'search');click('[data-go="clear"]');click('#all');click('[data-part="X50"]');check(id('add').disabled,'unknown');
+click('#reset');click('[data-go="quick"]');set('variant','F11');check(!id('app').innerText.includes('refundable'),'new');set('variant','F10');click('#add');click('[data-more]');check(id('app').innerText.includes('$400.00'),'deposit');click('#defer');set('truck',2);check(id('app').innerText.includes('mismatch'),'warning');set('pricing',1);check(id('app').innerText.includes('$288.00'),'dealer');click('[data-go="checkout"]');click('[data-go="receipt"]');
+for(let [k,v] of Object.entries({lost:'Deferred',wrong:'Wrong',duplicate:'Duplicate',timeout:'Timeout',ok:'Matched'})){set('response',k);check(id('decision').innerText.startsWith(v),k)}
+click('summary');click('[data-go="cart"]');click('[data-remove]');check(!id('defer')&&!el('[data-go="checkout"]'),'empty');click('#reset');
+document.getElementById('report').textContent+='PASS '+width+' '+checks+' checks '+String.fromCharCode(10);console.error('PASS',width,checks,w().navigator.userAgent,w().PerformanceObserver&&w().PerformanceObserver.supportedEntryTypes);f.remove()
+}})().catch(e=>{document.getElementById('report').textContent+='FAIL '+e.message;console.error('FAIL',e.message,e.stack)})
+</script>
