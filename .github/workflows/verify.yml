@@ -1,0 +1,25 @@
+name: Storefront checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check store.js && node --test rules.test.js
+      - run: node bench.js > current-run.json
+      - run: node stage.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviewed-storefront-candidate
+          path: staging/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: timings
+          path: current-run.json
