@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Local benchmark runner</title><style>body{font:16px system-ui}iframe{border:0}#box{overflow:auto}a,button{margin:5px;padding:10px}</style>
+<a href="performance-index.html">← Performance lab</a><button>Run 90 trials</button><p role="status">Run on a local HTTP server. Keep this tab visible.</p><div id="box"></div>
+<script>
+const button=document.querySelector('button'),info=document.querySelector('p'),box=document.querySelector('#box');
+async function run(){
+ button.disabled=true;let all=[];
+ for(let pass=0;pass<5;pass++)for(let width of [390,1440])for(let n of [60,600,6000])for(let k=0;k<3;k++){
+ let mode=['html','bundle','api'][(pass+k)%3],f=document.createElement('iframe');f.width=width;f.height=width===390?844:900;f.title='Catalog test';
+ let loaded=new Promise(r=>f.onload=r);f.src=mode+n+'.html?trial='+Date.now()+'-'+all.length;box.textContent='';box.appendChild(f);await loaded;
+ const w=f.contentWindow,d=f.contentDocument,perf=w.performance;
+ for(let i=0;i<500&&!perf.getEntriesByName('ready').length;i++)await new Promise(r=>setTimeout(r,10));
+ if(!perf.getEntriesByName('ready').length)throw Error('Missing ready mark. Use HTTP.');
+ const sleep=ms=>new Promise(r=>setTimeout(r,ms));await sleep(120);
+ let nav=perf.getEntriesByType('navigation')[0],q=d.querySelector('select'),out=d.querySelector('output');
+ if(out.textContent!==n+' results'||!q.labels.length||d.documentElement.scrollWidth>d.documentElement.clientWidth)throw Error('Layout or count');
+ const start=perf.now();q.value='Ram';q.dispatchEvent(new w.Event('change'));d.querySelector('ul').getBoundingClientRect();const filter=perf.now()-start;
+ if(out.textContent!==n/3+' results'||d.querySelectorAll('li:not([hidden])').length!==n/3)throw Error('Filter');
+ let row={pass:pass+1,width,mode,n,ttfb:nav.responseStart-nav.requestStart,ready:perf.getEntriesByName('ready')[0].startTime,filter,bytes:nav.transferSize+perf.getEntriesByType('resource').reduce((s,r)=>s+r.transferSize,0),js:perf.getEntriesByName('build')[0]?.duration??null,lcp:w.lcp38||null,cls:w.cls38??null};
+ all.push(row);console.error('RUN38 '+JSON.stringify(row));info.textContent=all.length+' / 90 complete';f.remove()
+ }
+ const a=document.createElement('a');a.download='local-results.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.textContent='Save raw measurements';info.append(a);console.error('FINISHED38')
+}
+button.onclick=()=>run().catch(e=>console.error(e.message));if(location.hash==='#auto')button.click()
+</script></html>

@@ -1,0 +1,7 @@
+#guide{margin:18px auto 4px;padding:16px;background:white;border:1px solid #c8dedb;border-radius:16px}
+.choices{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.choices button{flex:1 1 168px;font-size:15px;min-height:44px;border:1px solid #08766a;color:#074b45;background:#ecfaf7}
+.choices button[aria-pressed=true],.choices button:hover{background:#092438;color:white}
+#steps:not(:empty){margin-top:12px;border-left:3px solid #128275;padding-left:12px;line-height:1.5}
+#steps a{color:#075d58;text-decoration:underline;font-weight:700}
+@media(max-width:550px){.choices{display:grid;grid-template-columns:1fr}.choices button{text-align:left}}

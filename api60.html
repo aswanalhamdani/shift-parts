@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Parts lookup | Shift Parts</title>
+<script>
+if(PerformanceObserver.supportedEntryTypes.includes('largest-contentful-paint'))new PerformanceObserver(l=>window.lcp38=l.getEntries().slice(-1)[0].startTime).observe({type:'largest-contentful-paint',buffered:true});
+if(PerformanceObserver.supportedEntryTypes.includes('layout-shift')){window.cls38=0;new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)window.cls38+=e.value})).observe({type:'layout-shift',buffered:true})}
+</script><style>*{box-sizing:border-box}body{font:16px/1.55 system-ui;margin:16px auto;width:min(92%,900px);color:#0a2438}ul{list-style:none;margin:0;padding:0}li{padding:8px;border-bottom:1px solid #d0dbe1}select{padding:8px;font:inherit}output{display:block;margin:12px 0}a{color:#025d58}</style>
+<a href="performance-index.html">← Performance lab</a><main><h1>Parts lookup</h1><label>Vehicle <select disabled><option>All</option><option>Ford</option><option>Ram</option><option>Chevrolet</option></select></label><output aria-live="polite">Loading parts…</output><ul></ul></main><script>
+function start(rows){performance.mark('init');
+ const list=document.querySelector('ul'),select=document.querySelector('select'),out=document.querySelector('output');
+ if(rows)list.innerHTML=rows.map(row=>'<li>'+row.slice(0,3).join(' · ')+' · $'+row[3]+'</li>').join('');
+ const items=Array.from(list.children);out.textContent=items.length+' results';select.disabled=false;
+ select.onchange=()=>{let count=0;for(const el of items){el.hidden=select.value!=='All'&&!el.textContent.includes(' · '+select.value+' · ');if(!el.hidden)count++}out.textContent=count+' results';};
+ list.getBoundingClientRect();performance.mark('ready');performance.measure('build','init','ready')
+}
+fetch('60.json'+location.search).then(r=>r.json()).then(start).catch(()=>document.querySelector('output').textContent='Serve over HTTP to load the JSON file.')</script></html>
