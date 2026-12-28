@@ -1,0 +1,35 @@
+name: Browser and accessibility checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node bench.js > current-run.json && node stage.js
+      - run: |
+          python3 -m venv .venv
+          .venv/bin/pip install playwright==1.55.0
+          .venv/bin/python -m playwright install --with-deps chromium
+          npm install --no-save --ignore-scripts axe-core@4.10.3
+      - name: Verify checkout, duplicate suppression and accessible controls
+        run: |
+          python3 -m http.server 8779 --bind 127.0.0.1 --directory staging &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8779/ -o /dev/null
+          .venv/bin/python ui.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: preview-and-timings
+          path: |
+            staging/
+            operations-*.png
+            current-run.json
