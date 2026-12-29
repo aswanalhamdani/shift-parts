@@ -11,3 +11,33 @@ test('offline queues',()=>a.deepEqual(sequence('sync','offline').queue,['WEB-104
 test('timeout queues after write',()=>a.equal(sequence('sync','timeout').stock,10));
 test('stale update ignored',()=>a.equal(sequence('sync','stale').revision,1));
 test('second submission ignored',()=>a.equal(sequence('sync','ok','ok').writes,1));
+
+// Validate intermediate states, not only the state after all recovery actions.
+test('timeout after an ERP write holds fulfillment until reference recovery',()=>{
+ const l=ledger();l.act('sync');l.act('timeout');
+ let s=l.state();
+ a.deepEqual([s.stock,s.writes,s.attempts,s.held],[10,1,1,true]);
+ a.deepEqual(s.queue,['WEB-1042']);
+ l.act('retry');s=l.state();
+ a.deepEqual([s.stock,s.writes,s.attempts,s.held],[10,1,1,false]);
+ a.deepEqual(s.queue,[]);
+});
+test('offline submission leaves stock untouched until the single keyed retry',()=>{
+ const l=ledger();l.act('sync');l.act('offline');
+ let s=l.state();a.deepEqual([s.stock,s.writes,s.attempts,s.held],[12,0,1,true]);
+ l.act('retry');s=l.state();a.deepEqual([s.stock,s.writes,s.attempts,s.held],[10,1,2,false]);
+ l.act('retry');a.equal(l.state().writes,1);
+});
+test('wrong SKU remains on hold until operator repair; repair cannot write twice',()=>{
+ const l=ledger();l.act('sync');l.act('wrong');l.act('retry');
+ a.equal(l.state().held,true);a.equal(l.state().writes,1);
+ l.act('repair');a.equal(l.state().held,false);
+ l.act('repair');l.act('duplicate');
+ a.deepEqual([l.state().stock,l.state().writes,l.state().blocked],[10,1,1]);
+});
+test('submitted order freezes selected price tier and catalog revision',()=>{
+ const l=ledger();l.act('sync');l.act('account');l.act('ok');
+ l.act('account');l.act('sync');l.act('stale');
+ const s=l.state();
+ a.deepEqual([s.account,s.revision,s.order.account,s.order.total],['Dealer',1,'Dealer',28800]);
+});
