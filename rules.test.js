@@ -33,3 +33,54 @@ for(const [name,fn] of Object.entries(checks))test(name,fn);
 for(const [mode,result] of Object.entries({ok:'matched',timeout:'missing',duplicate:'duplicate',wrong:'lines',lost:'deposit'})){
  test('ERP '+mode,()=>a.equal(reconcile(q,mode).decision,result));
 }
+
+// Focused contract regressions: expected values come from fictional fixture prices.
+test('eligible deferral preserves the merchandise and refundable liability separately',()=>{
+ const result=quote({F10:2,F11:1},0,true,false);
+ a.equal(result.order.total,56000);
+ a.equal(result.later,8000);
+ a.deepEqual(result.order.lines,[{sku:'F10',qty:2,unit:16000},{sku:'F11',qty:1,unit:24000}]);
+ a.deepEqual(result.debts,[{sku:'F10-CORE',qty:2,unit:4000}]);
+});
+test('payable deposit is a derived line with the same parent quantity',()=>{
+ const result=quote({F10:3},0,false,false);
+ a.equal(result.order.total,60000);
+ a.equal(result.later,0);
+ a.deepEqual(result.order.lines.find(l=>l.sku==='F10-CORE'),{sku:'F10-CORE',qty:3,unit:4000});
+});
+test('trade price changes merchandise only, even when the deposit is deferred',()=>{
+ const result=quote({F10:2},0,true,true);
+ a.equal(result.order.account,'TRADE');
+ a.equal(result.order.total,28800);
+ a.equal(result.later,8000);
+ a.deepEqual(result.debts,[{sku:'F10-CORE',qty:2,unit:4000}]);
+});
+test('no selected vehicle is unknown for vehicle-specific parts but not universal parts',()=>{
+ a.equal(fit(lookup('F10'),-1),'Unconfirmed');
+ a.equal(fit(lookup('U40'),-1),'Universal');
+ a.throws(()=>quote({F10:1},-1),/Missing fitment/);
+});
+test('receipt line order does not change reconciliation',()=>{
+ const order=quote({F10:2},0,false,false).order;
+ a.equal(orderDecision(order,[{...order,lines:[...order.lines].reverse()}]),'matched');
+});
+test('balanced receipt with an extra zero-value line must not release',()=>{
+ const order=quote({F10:1},0,false,false).order;
+ a.equal(orderDecision(order,[{...order,lines:[...order.lines,{sku:'UNEXPECTED',qty:1,unit:0}]}]),'lines');
+});
+test('duplicate receipt line identities are invalid despite matching totals',()=>{
+ const order=quote({F10:2},0,true,false).order;
+ a.equal(orderDecision(order,[{...order,lines:[{sku:'F10',qty:1,unit:16000},{sku:'F10',qty:1,unit:16000}]}]),'invalid');
+});
+test('invalid receipt container and empty order fail closed',()=>{
+ a.equal(orderDecision(o,null),'invalid');
+ a.equal(orderDecision({...o,lines:[],total:0},[]),'invalid');
+});
+test('lost deferred deposit cannot be released even if payable totals agree',()=>{
+ const result=reconcile(q,'lost');
+ a.equal(result.packet.total,32000);
+ a.equal(result.receipts[0].total,32000);
+ a.equal(result.packet.deferred[0].qty,2);
+ a.deepEqual(result.receipts[0].deferred,[]);
+ a.equal(result.decision,'deposit');
+});

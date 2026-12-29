@@ -5,6 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -12,9 +13,32 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - run: node --check store.js && node --test rules.test.js
+      - name: Validate JavaScript syntax
+        run: node --check engine.js && node --check ops.js && node --check store.js && node --check view.js
       - run: node bench.js > current-run.json
-      - run: node stage.js
+      - name: Gate candidate on both rule suites, coverage and staging
+        shell: bash
+        run: |
+          node --version > test-results.txt
+          node stage.js 2>&1 | tee -a test-results.txt
+      - name: Publish test summary
+        if: always()
+        shell: bash
+        run: |
+          if test -f test-results.txt; then
+            {
+              echo '### Shift Parts test and coverage evidence'
+              echo '~~~text'
+              tail -n 22 test-results.txt
+              echo '~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: test-results
+          path: test-results.txt
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
         with:
           name: reviewed-storefront-candidate

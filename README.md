@@ -1,47 +1,82 @@
-# Shift Parts | Aswan Alhamdani
+# Shift Parts — Ecommerce transaction architecture
 
-[Launch the storefront](https://aswanalhamdani.com/lab/) · [See the benchmarks](https://aswanalhamdani.com/lab/results) · [Portfolio](https://aswanalhamdani.com/) · [Automated checks](https://github.com/aswanalhamdani/shift-parts/actions)
+**Aswan Alhamdani · Ecommerce Technology & Engineering Leadership**
 
-**What happens when a payment matches but the ERP loses a refundable deposit?** Shift Parts follows one order from vehicle selection to fulfillment. It holds the order if the ERP drops a deferred charge, even when the payment total matches.
+[Interactive storefront](https://aswanalhamdani.com/lab/) · [ERP recovery simulator](https://aswanalhamdani.com/operations/) · [Portfolio](https://aswanalhamdani.com/) · [CI history](https://github.com/aswanalhamdani/shift-parts/actions)
 
-| Decision | Rule |
+[![Storefront checks](https://github.com/aswanalhamdani/shift-parts/actions/workflows/verify.yml/badge.svg)](https://github.com/aswanalhamdani/shift-parts/actions/workflows/verify.yml)
+[![Browser checks](https://github.com/aswanalhamdani/shift-parts/actions/workflows/browser.yml/badge.svg)](https://github.com/aswanalhamdani/shift-parts/actions/workflows/browser.yml)
+
+## The engineering challenge
+
+How can a complex automotive storefront preserve vehicle compatibility, price-tier rules and refundable deposit obligations through order reconciliation — including when an ERP acknowledgment is missing or a receipt is wrong?
+
+Shift Parts models that transaction from product discovery to fulfillment. It is an **independent, browser-based portfolio simulation prepared with AI assistance**. All products, stock, prices, orders and ERP responses are fictional. No employer source, live API, payment, merchant account or customer data is included.
+
+| Commercial risk | Demonstrated engineering control |
 | --- | --- |
-| Vehicle compatibility | A known mismatch requires confirmation. Missing fitment blocks purchase. |
-| Variant pricing | The sample dealer discount applies only to merchandise. |
-| Deposit handling | The deposit follows the parent quantity. An eligible deferral remains on the order. |
-| Fulfillment | Release only after a single matching receipt. Investigate timeouts before retrying. |
+| Incompatible vehicle-specific orders | Explicit compatible, mismatch, universal and unconfirmed states; unconfirmed fitment blocks purchase in the demo |
+| Lost or incorrect refundable deposits | Derived deposit lines follow parent quantity; eligible obligations remain distinct when deferred |
+| Dealer pricing leakage into refundable value | Sample trade repricing affects merchandise only |
+| Incorrect fulfillment | Receipt comparison checks reference, account, currency, totals, unique line identities, quantities, unit values and separate deferred obligations |
+| Duplicate inventory deduction following an ambiguous response | Separate single-order recovery simulator checks the original reference before a retry and blocks duplicate writes |
 
-[Business rules](engine.js) · [29 automated tests](rules.test.js) · [CI workflow](.github/workflows/verify.yml) · [Release guide](release.md)
+## Architecture at a glance
 
-Independent simulated automotive storefront prepared with AI assistance for the portfolio. It uses fictional catalog, trade prices, orders and ERP responses. It contains no employer source or live services. The dealer tier demonstrates repricing only. A production system must authenticate trade access and enforce pricing and inventory server-side.
+```mermaid
+flowchart LR
+    UI["Storefront UI<br/>store.js"] --> Rules["Fitment · filter · quote<br/>engine.js"]
+    Rules --> Packet["Synthetic order packet<br/>payable + deferred lines"]
+    Packet --> ERP["Simulated ERP response"]
+    ERP --> Gate{"Receipt + deposit<br/>reconciliation"}
+    Gate -->|Matched| Release["Release decision"]
+    Gate -->|Invalid, missing or mismatch| Hold["Hold for review"]
+    LedgerUI["Recovery dashboard<br/>view.js"] --> Ledger["In-memory ledger<br/>ops.js"]
+    Ledger --> Recovery["Reference lookup / bounded retry"]
+    Recovery --> Stock["Single stock deduction"]
+```
 
-## Run
-Open index.html or serve this folder with python3 -m http.server 8000 --bind 127.0.0.1 and visit http://127.0.0.1:8000/. A browser origin with storage enabled is required for saved vehicles across visits. Only the garage is saved. Reset demo clears it. The cart lasts for the page session.
+The two simulations share a design principle but are not wired together as a live integration. Read the [architecture and decision flows](docs/architecture.md), [decision record](decisions.md) and [release governance](release.md).
 
-## Review a transaction
-Choose the pump scenario. Increase quantity to two. Expect $400. Defer both deposits. Expect $320 now and $80 outstanding. Switch to another truck. Keep the mismatch warning or choose the original truck to resolve it. Simulate checkout and compare a matching receipt with a lost deferred deposit. Open the transaction inspector. Select New order to clear the cart.
+## Explore the working examples
 
-## Architecture
-store.js renders catalog, variants, quote, review and receipt. engine.js derives deposit lines from parent quantities. Monetary values are integer cents. Matching an ERP response requires a single receipt, matching reference, currency, account, totals, line identity and deferred deposits. A timeout does not authorize a second write. This model compares one synthetic order at a time. It has no durable queue, real authorization, tax calculation, inventory reservation or payment.
+| Demo | Try it | Evidence in the sample |
+| --- | --- | --- |
+| [Transaction flow](https://aswanalhamdani.com/lab/) | Choose the pump, add two units, defer eligible deposits, then select a lost-deposit receipt. | $400 payable before deferral; $320 due now and $80 deferred after. The lost-deposit response yields a hold despite a matching payable total. |
+| [ERP recovery](https://aswanalhamdani.com/operations/) | Synchronize, simulate timeout, retry, then replay the reference. | The sample order deducts two units once; the retry resolves the existing receipt and duplicate write is blocked. |
+| [Catalog performance](https://aswanalhamdani.com/performance/) | Compare the three delivery models and catalog sizes. | [Raw local trial dataset](performance-results.json); measured on the portfolio version before path flattening. |
+| [Engineering notes](https://aswanalhamdani.com/studio) | Review fitment, deposit, recovery and performance decisions. | [Decision record](decisions.md) and [delivery checklist](release.md). |
 
-## Reproduce
-Use Node 24. No npm install is required.
+Values above are simulated operating examples, not company commercial results.
 
-    node --test rules.test.js
-    node bench.js
-    node stage.js
+## Reproduce locally
 
-Open browser.html through the local server on a disposable test origin. It resets the sample garage. Four PASS lines are expected. For page timings use a copy of the index page with timing.js included as a script at the end of the head. Read LAB from the console. Repeat three times at each width and take the median. See results.html for environment limits.
+Requires Node.js 24 for documented coverage and staging gates. Python 3 is optional for a local static server. No application package installation is required for core tests.
 
-## Delivery
-Use a topic branch and document expected behavior in the pull request. CI runs unit checks and creates a staging artifact with timings. Browser regression and review are manual gates. Never promote a failed or unreviewed artifact. See release.md in the source tree. No deployment credentials are required.
+```sh
+node --test --experimental-test-coverage --test-coverage-include=engine.js --test-coverage-include=ops.js rules.test.js ops.test.js
+node bench.js > current-run.json
+node stage.js
+python3 -m http.server 8779 --bind 127.0.0.1 --directory staging
+```
 
-## Release 38 · Order recovery and catalog performance
+Open http://127.0.0.1:8779/ for the staged demo and `operations-index.html` for the recovery simulator. Alternatively, serve the repository root for `browser.html` (four viewport checks). Reset demo clears the saved sample garage; the cart is page-session-only. Browser/accessibility CI installs Playwright Chromium and axe-core separately; see [browser workflow](.github/workflows/browser.yml).
 
-[Recovery simulator](https://aswanalhamdani.com/operations/) · [Performance lab](https://aswanalhamdani.com/performance/) · [Engineering notes](https://aswanalhamdani.com/studio) · [Decision record](decisions.md)
+## Verification and delivery
 
-The storefront suite covers 29 rules. The [12 ERP checks](ops.test.js) verify stale catalog updates, price tiers, timeout recovery and duplicate suppression. Both examples run exclusively on fictional orders. The manual worker in the simulator represents one scheduled job invocation. It has no connection to a merchant.
+| Check | Evidence |
+| --- | --- |
+| Rules and transaction contracts | [rules.test.js](rules.test.js) |
+| ERP recovery and intermediate-state regressions | [ops.test.js](ops.test.js) |
+| Coverage and repeatable staging | [stage.js](stage.js) |
+| Local performance smoke gates | [bench.js](bench.js) · [checks.js](checks.js) |
+| Browser behavior and selected accessibility rules | [browser.html](browser.html) · [ui.py](ui.py) · [Actions](https://github.com/aswanalhamdani/shift-parts/actions) |
+| Reproducible test report and scope | [Verification report](docs/verification.md) |
 
-Run `node --test --experimental-test-coverage --test-coverage-include=engine.js --test-coverage-include=ops.js rules.test.js ops.test.js` on Node 24. Then run `node bench.js > current-run.json` and `node stage.js`. Serve the staged preview with `python -m http.server 8779 --bind 127.0.0.1 --directory staging`. For the separate browser checks install Playwright for Python, its Chromium browser and axe-core from npm, then run `python ui.py`. The accessibility checks cover seven named axe rules, not a full conformance audit.
+The staging gate requires 95% line coverage and 90% branch coverage across two rule modules; these are test constraints, not production guarantees. Review, approval and a previous approved artifact are required before promotion. No automated website deployment is configured.
 
-Open run.html over local HTTP for a fresh 90-trial batch. Each combination has five runs. The [raw data](performance-results.json) comes from the portfolio version before paths were flattened for this repository. Differences in path lengths can affect transfer counts. The checked-in measurements are local observations, not customer traffic.
+## Production boundary
+
+This is a single-order, in-memory demonstration. A merchant implementation still requires authenticated pricing, authoritative server-side fitment and checkout validation, durable idempotency keys, atomic inventory/reservation, concurrent worker controls, payment/tax handling, secure integrations, observability and reconciliation. A passing synthetic test does not verify a production platform or customer outcomes.
+
+**More work:** [Commerce Lab](https://github.com/aswanalhamdani/commerce-lab) · [AswanAlhamdani.com](https://aswanalhamdani.com/)
