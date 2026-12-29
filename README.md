@@ -49,6 +49,8 @@ The two simulations share a design principle but are not wired together as a liv
 
 Values above are simulated operating examples, not company commercial results.
 
+Use the [12 automotive checkout tests](https://aswanalhamdani.com/notes/checkout-tests) to review a vehicle change, a missing deposit or a duplicate retry. The downloadable CSV includes space for actual results. Some cases require a separate test store.
+
 ## Reproduce locally
 
 Requires Node.js 24 for documented coverage and staging gates. Python 3 is optional for a local static server. No application package installation is required for core tests.
