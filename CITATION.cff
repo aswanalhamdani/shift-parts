@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as shown below."
+type: software
+title: "Shift Parts — Ecommerce transaction architecture"
+authors:
+  - family-names: Alhamdani
+    given-names: Aswan
+    orcid: "https://orcid.org/0009-0004-0637-9135"
+repository-code: "https://github.com/aswanalhamdani/shift-parts"
+license-url: "https://github.com/aswanalhamdani/shift-parts/blob/main/LICENSE"

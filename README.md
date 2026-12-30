@@ -1,6 +1,6 @@
 # Shift Parts — Ecommerce transaction architecture
 
-Original project by Aswan Alhamdani — [AswanAlhamdani.com](https://aswanalhamdani.com/)
+Original project by Aswan Alhamdani — [AswanAlhamdani.com](https://aswanalhamdani.com/) · [ORCID iD](https://orcid.org/0009-0004-0637-9135)
 
 **Aswan Alhamdani · Ecommerce Technology & Engineering Leadership**
 
