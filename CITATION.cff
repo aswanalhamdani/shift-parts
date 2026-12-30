@@ -8,3 +8,6 @@ authors:
     orcid: "https://orcid.org/0009-0004-0637-9135"
 repository-code: "https://github.com/aswanalhamdani/shift-parts"
 license-url: "https://github.com/aswanalhamdani/shift-parts/blob/main/LICENSE"
+version: "38.0.1"
+date-released: "2026-12-30"
+doi: "10.5281/zenodo.25810267"

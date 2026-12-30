@@ -2,6 +2,8 @@
 
 Original project by Aswan Alhamdani — [AswanAlhamdani.com](https://aswanalhamdani.com/) · [ORCID iD](https://orcid.org/0009-0004-0637-9135)
 
+[![DOI 10.5281/zenodo.25810267](https://zenodo.org/badge/DOI/10.5281/zenodo.25810267.svg)](https://doi.org/10.5281/zenodo.25810267)
+
 **Aswan Alhamdani · Ecommerce Technology & Engineering Leadership**
 
 [Interactive storefront](https://aswanalhamdani.com/lab/) · [ERP recovery simulator](https://aswanalhamdani.com/operations/) · [Portfolio](https://aswanalhamdani.com/) · [CI history](https://github.com/aswanalhamdani/shift-parts/actions)
