@@ -1,5 +1,7 @@
 # Shift Parts — Ecommerce transaction architecture
 
+Original project by Aswan Alhamdani — [AswanAlhamdani.com](https://aswanalhamdani.com/)
+
 **Aswan Alhamdani · Ecommerce Technology & Engineering Leadership**
 
 [Interactive storefront](https://aswanalhamdani.com/lab/) · [ERP recovery simulator](https://aswanalhamdani.com/operations/) · [Portfolio](https://aswanalhamdani.com/) · [CI history](https://github.com/aswanalhamdani/shift-parts/actions)
@@ -82,3 +84,7 @@ The staging gate requires 95% line coverage and 90% branch coverage across two r
 This is a single-order, in-memory demonstration. A merchant implementation still requires authenticated pricing, authoritative server-side fitment and checkout validation, durable idempotency keys, atomic inventory/reservation, concurrent worker controls, payment/tax handling, secure integrations, observability and reconciliation. A passing synthetic test does not verify a production platform or customer outcomes.
 
 **More work:** [Commerce Lab](https://github.com/aswanalhamdani/commerce-lab) · [AswanAlhamdani.com](https://aswanalhamdani.com/)
+
+## License
+
+Original code and documentation are covered by the [Aswan Alhamdani Visible Attribution License 1.0](LICENSE). Keep the linked credit visible in modified and hosted versions. The bundled DM Sans fonts retain their [SIL Open Font License](OFL.txt).

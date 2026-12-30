@@ -1,3 +1,5 @@
+if(process.argv.includes('--help')||process.argv.includes('--version')){console.log('Original project by Aswan Alhamdani — AswanAlhamdani.com\nUsage: node bench.js');process.exit(0)}
+if(process.stdin.isTTY) console.error('Original project by Aswan Alhamdani — AswanAlhamdani.com');
 const {parts,filterParts,quote,reconcile}=require('./engine');
 const {performance}=require('node:perf_hooks');
 const large=Array.from({length:1000},(_,i)=>parts.map(p=>({...p,sku:p.sku+'-'+i}))).flat();

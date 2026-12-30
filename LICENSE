@@ -1,0 +1,122 @@
+ASWAN ALHAMDANI VISIBLE ATTRIBUTION LICENSE
+Version 1.0
+Copyright (c) 2026 Aswan Alhamdani
+
+Aswan Alhamdani releases the original code and documentation in the
+accompanying project under these terms, excluding third-party material.
+
+1. Scope and permission
+
+“Software” means the copyrightable code and accompanying documentation
+that Aswan Alhamdani has authority to license and expressly releases
+under these terms. “Covered Version” means the Software or any copy,
+modification, fork, port, or larger work that incorporates a substantial
+portion of the Software, in source or compiled form.
+
+Subject to the conditions below, Aswan Alhamdani grants you a worldwide,
+nonexclusive, royalty-free copyright license to use, copy, modify, merge,
+publish, display, distribute, host, sublicense, and sell the Software
+and Covered Versions, including for commercial purposes.
+
+2. Required credit
+
+Keep this exact credit visible wherever Section 3 requires it.
+
+Original project by Aswan Alhamdani — AswanAlhamdani.com
+
+Where hyperlinks are supported, make the visible website address a
+direct link to https://aswanalhamdani.com/ without an intermediary or
+tracking redirect. In plain text, display the full credit as written.
+
+Make the credit readable at normal viewing sizes, with sufficient
+contrast and prominence at least equal to nearby body or footer text.
+Do not hide, obscure, truncate, replace, or disable it. Do not require
+a click, hover, expanded panel, or extra permission to reveal it.
+Ordinary scrolling to a visible footer is allowed.
+
+3. Where the credit must appear
+
+Apply every relevant rule below to each Covered Version. These rules
+apply to original and modified versions, including renamed, rebranded,
+embedded, private, commercial, and hosted versions.
+
+a. Source repositories and packages. Put the credit immediately below
+the project title in the main README, before installation instructions
+or other introductory material. Include that README with each source
+or binary distribution. If none exists, create one. If distributing
+only a single file, include the credit and this license in that file
+using the format's standard notice or comment mechanism.
+
+b. Websites, apps, dashboards, and graphical tools. Show the credit in
+the main view or a persistent header or footer on each screen where
+the covered functionality is available, including on mobile. For an
+embedded tool, the credit may appear within the tool or immediately
+beside it. A separate About page or license file alone is insufficient.
+
+c. Hosted services. Anyone making a Covered Version available over a
+network must provide the same visible credit to its users even if no
+copy is distributed. For a service without a graphical interface, use
+the applicable requirements below.
+
+d. Command-line tools. Show the credit on interactive startup and in
+normal help and version output. For noninteractive commands, include
+the credit in the README and user documentation and provide it through
+a help or version command. Do not insert credit into machine-readable
+data streams, structured output, or pipelines.
+
+e. Libraries, APIs, and background services. Put the credit near the
+top of the primary developer or operator documentation and any API
+landing page. If no such documentation exists, supply a credited
+README accessible to the intended users. If a Covered Version also
+offers a graphical interface, paragraph 3(b) applies there as well.
+
+f. Other formats. If no listed format fits, put the credit prominently
+at the main point where users access the Covered Version and in any
+accompanying documentation. Obtain a written exception before using
+an alternative placement that does not meet these conditions.
+
+4. Modifications and redistribution
+
+Keep all applicable copyright notices and this complete license with
+each copy or substantial portion of the Software. For single-file
+distributions, follow Section 3(a). Keep the visible credit in addition
+to these notices. Identify modified versions clearly in the README or
+equivalent notice, summarize material changes, and identify who made
+them. You may add your own branding and credits for your contributions
+without replacing or obscuring the required credit.
+
+Pass these conditions on to every recipient. You may license your own
+changes separately only if those terms preserve these conditions for
+the Software and Covered Version. Do not offer a downstream recipient
+permission to remove the required credit under this license.
+
+5. Limits
+
+The credit identifies the original project. It does not imply that
+Aswan Alhamdani created, approved, supports, or endorses any changes,
+product, or organization. No trademark rights are granted beyond the
+use needed to provide the required credit.
+
+Third-party material remains subject to its own terms. This license
+does not change rights received independently under another license,
+restrict uses allowed by law without permission, or require attribution
+on unrelated works or ordinary outputs that contain no substantial
+portion of the Software. Only Aswan Alhamdani may grant a written
+exception to these conditions for rights he controls.
+
+6. Noncompliance
+
+Your permissions under this license end automatically upon a breach.
+They are reinstated if you fully correct the breach within 30 days of
+first learning of it and this is your first breach for that project.
+Otherwise, reinstatement requires written permission from Aswan
+Alhamdani. Compliant downstream recipients keep their own rights.
+
+7. Warranty and liability
+
+To the fullest extent allowed by law, the Software is provided as is,
+without express or implied warranties, including merchantability,
+fitness for a particular purpose, and noninfringement. To the fullest
+extent allowed by law, the author and contributors are not liable for
+claims, damages, or other liability arising from the Software or its
+use, whether in contract, tort, or otherwise.
